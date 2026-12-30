@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Market Price - FarmPredict</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/market_prices.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <h2>🌱 FarmPredict</h2>
+    <a href="/market-prices">Back to Market Prices</a>
+</header>
+
+<div class="container">
+
+    <section class="form-card">
+
+        <h1>Edit Market Price</h1>
+        <p>Update the market price information below.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Crop Name</label>
+                    <input type="text" name="crop"
+                           value="{{ price.crop }}" required>
+                </div>
+
+                <div>
+                    <label>State</label>
+                    <input type="text" name="state"
+                           value="{{ price.state }}" required>
+                </div>
+
+                <div>
+                    <label>Market Name</label>
+                    <input type="text" name="market"
+                           value="{{ price.market }}" required>
+                </div>
+
+                <div>
+                    <label>Minimum Price (₹/Quintal)</label>
+                    <input type="number" name="min_price"
+                           step="0.01" min="0.01"
+                           value="{{ price.min_price }}" required>
+                </div>
+
+                <div>
+                    <label>Maximum Price (₹/Quintal)</label>
+                    <input type="number" name="max_price"
+                           step="0.01" min="0.01"
+                           value="{{ price.max_price }}" required>
+                </div>
+
+                <div>
+                    <label>Modal Price (₹/Quintal)</label>
+                    <input type="number" name="modal_price"
+                           step="0.01" min="0.01"
+                           value="{{ price.modal_price }}" required>
+                </div>
+
+                <div>
+                    <label>Price Date</label>
+                    <input type="date" name="price_date"
+                           value="{{ price.price_date.strftime('%Y-%m-%d') if price.price_date else '' }}"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit">Update Market Price</button>
+
+            <a href="/market-prices" class="back-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

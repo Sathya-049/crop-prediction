@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmPredict | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- TOP NAVBAR -->
+        <nav class="top-navbar">
+            <div class="brand">
+                <div class="brand-logo">🌱</div>
+                <div class="brand-name">
+                    <h2>FarmPredict</h2>
+                    <span>SMART AGRICULTURE</span>
+                    <a href="/change-password">Change Password</a>
+                </div>
+            </div>
+
+            <div class="profile-area">
+                <div class="profile-avatar">A</div>
+                <div class="profile-info">
+                    <strong>Admin</strong>
+                    <span>Administrator</span>
+                </div>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </nav>
+
+        <!-- PAGE HEADING -->
+        <header class="page-heading">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Farm Profit and Crop Failure Prediction System</p>
+            </div>
+        </header>
+
+        <!-- STATISTICS CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon farmer-icon">👨‍🌾</div>
+                <div>
+                    <h3>Total Farmers</h3>
+                    <h2>{{ total_farmers }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon prediction-icon">📊</div>
+                <div>
+                    <h3>Total Predictions</h3>
+                    <h2>{{ total_predictions }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon profit-icon">📈</div>
+                <div>
+                    <h3>Profit Predictions</h3>
+                    <h2>{{ profit_predictions }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon loss-icon">⚠️</div>
+                <div>
+                    <h3>Loss Predictions</h3>
+                    <h2>{{ loss_predictions }}</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS CHART -->
+        <section class="analytics-section">
+            <div class="section-heading">
+                <h2>Prediction Analytics</h2>
+                <p>Overview of profit and loss predictions</p>
+            </div>
+
+            <div class="chart-card">
+                <canvas id="predictionChart"></canvas>
+            </div>
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <section class="quick-actions">
+            <div class="section-heading">
+                <h2>Quick Actions</h2>
+                <p>Manage your FarmPredict system</p>
+              
+            </div>
+            
+
+            <div class="action-grid">
+                <a href="/prediction" class="action-card">
+                    <span class="action-icon">📊</span>
+                    <h3>Make New Prediction</h3>
+                    <p>Predict crop profit or loss</p>
+                    <span class="action-arrow">→</span>
+                </a>
+
+                <a href="/farmers" class="action-card">
+                    <span class="action-icon">👨‍🌾</span>
+                    <h3>Manage Farmers</h3>
+                    <p>View and manage farmer records</p>
+                    <span class="action-arrow">→</span>
+                </a>
+
+                <a href="/history" class="action-card">
+                    <span class="action-icon">📋</span>
+                    <h3>View History</h3>
+                    <p>View previous predictions</p>
+                    <span class="action-arrow">→</span>
+                </a>
+            </div>
+        </section>
+
+          <a href="/crop-suggestion" class="quick-action-btn">
+    🌱 Crop Suggestion
+</a>
+
+<a href="/crop-profit-comparison" class="quick-action-btn">
+    💰 Crop Profit Comparison
+</a>
+
+<a href="/crop-comparison-history" class="quick-action-btn">
+    📋 Crop Comparison History
+</a>
+
+<a href="/market-prices" class="quick-action-btn">
+    📈 Crop Market Prices
+</a>
+
+        <!-- RECENT PREDICTION ACTIVITY -->
+        <section class="recent-section">
+            <div class="section-heading">
+                <h2>Recent Prediction Activity</h2>
+                <p>Latest crop prediction records</p>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Crop</th>
+                            <th>State</th>
+                            <th>Prediction</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in recent_predictions %}
+                        <tr>
+                            <td>{{ item.crop }}</td>
+                            <td>{{ item.state }}</td>
+                            <td>{{ item.result }}</td>
+                            <td>
+                                {% if item.result == "Profit" %}
+                                    <span class="status profit-status">Profit</span>
+                                {% else %}
+                                    <span class="status loss-status">Loss</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="empty-message">
+                                No prediction records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <p>© 2026 FarmPredict. All Rights Reserved.</p>
+            <span>Smart Technology for Better Agriculture 🌱</span>
+        </footer>
+
+    </div>
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const profit = Number({{ profit_predictions | tojson }});
+        const loss = Number({{ loss_predictions | tojson }});
+
+        const chartElement = document.getElementById('predictionChart');
+
+        new Chart(chartElement, {
+            type: 'doughnut',
+            data: {
+                labels: ['Profit Predictions', 'Loss Predictions'],
+                datasets: [{
+                    data: [profit, loss],
+                    backgroundColor: ['#16a05d', '#ef6262'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

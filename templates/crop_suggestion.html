@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crop Suggestion | FarmPredict</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/crop_suggestion.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <h2>🌱 FarmPredict</h2>
+    <a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Crop Recommendation System</h1>
+        <p>Find suitable crops using your agricultural conditions.</p>
+    </section>
+
+    <section class="form-card">
+
+        <h2>Enter Farm Details</h2>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label>State</label>
+                <input type="text" name="state"
+                       placeholder="Example: Karnataka" required>
+            </div>
+
+            <div class="form-group">
+                <label>District</label>
+                <input type="text" name="district"
+                       placeholder="Example: Bengaluru" required>
+            </div>
+
+            <div class="form-group">
+                <label>Soil Type</label>
+                <select name="soil_type" required>
+                    <option value="">Select Soil</option>
+                    <option value="Loamy">Loamy</option>
+                    <option value="Sandy">Sandy</option>
+                    <option value="Clay">Clay</option>
+                    <option value="Black">Black Soil</option>
+                    <option value="Any">Not Sure</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Annual / Growing-season Rainfall (mm)</label>
+                <input type="number" name="rainfall"
+                       min="0" max="5000" step="any"
+                       placeholder="Example: 800" required>
+            </div>
+
+            <div class="form-group">
+                <label>Average Temperature (°C)</label>
+                <input type="number" name="temperature"
+                       min="-5" max="60" step="any"
+                       placeholder="Example: 28" required>
+            </div>
+
+            <button type="submit">Suggest Suitable Crops</button>
+
+        </form>
+
+    </section>
+
+    {% if recommendations %}
+
+    <section class="results">
+
+        <h2>Recommended Crops</h2>
+        <p>Top suitable crops based on the entered conditions.</p>
+
+        <div class="crop-grid">
+
+            {% for crop in recommendations %}
+
+            <div class="crop-card">
+
+                <div class="crop-icon">🌾</div>
+
+                <h3>{{ crop.name }}</h3>
+
+                <div class="score">
+                    {{ crop.score }}% Suitability
+                </div>
+
+                <div class="progress">
+                    <div class="progress-fill"
+                         style="width: {{ crop.score }}%">
+                    </div>
+                </div>
+
+                <p>{{ crop.reason }}</p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="note">
+            Note: Scores are indicative rule-based estimates,
+            not guaranteed yields or profits. Check local variety,
+            season, irrigation and agricultural recommendations
+            before planting.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

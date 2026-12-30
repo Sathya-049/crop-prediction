@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparison Details | FarmPredict</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/crop_comparison_history.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <h2>🌱 FarmPredict</h2>
+    <a href="/dashboard">Dashboard</a>
+</header>
+
+<main class="container">
+
+    <h1>Comparison Details</h1>
+    <p>Saved crop profit and revenue calculations.</p>
+
+    <div class="card table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Crop</th>
+                    <th>Yield (Q/ha)</th>
+                    <th>Price (₹/Q)</th>
+                    <th>Revenue (₹)</th>
+                    <th>Cost (₹)</th>
+                    <th>Profit / Loss (₹)</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in crops %}
+                <tr>
+                    <td>{{ item.crop }}</td>
+                    <td>{{ item.expected_yield }}</td>
+                    <td>{{ item.selling_price }}</td>
+                    <td>{{ item.revenue }}</td>
+                    <td>{{ item.cultivation_cost }}</td>
+                    <td class="{% if item.profit >= 0 %}positive{% else %}negative{% endif %}">
+                        ₹{{ item.profit }}
+                    </td>
+                    <td>{{ item.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+   
+
+    <a class="download-btn"
+       href="{{ url_for('download_crop_comparison',
+       comparison_ref=crops[0].comparison_ref) }}">
+        📄 Download PDF Report
+    </a>
+
+    <a class="back-btn" href="/crop-comparison-history">
+        ← Back to History
+    </a>
+
+</div>
+
+</main>
+</body>
+</html>

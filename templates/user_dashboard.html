@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farmer Dashboard | FarmPredict</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #26352c;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #123d2b;
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .brand i {
+            color: #8be0a7;
+            margin-right: 8px;
+        }
+
+        .sidebar p {
+            color: #a8c5b3;
+            font-size: 12px;
+            margin: 25px 12px 10px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            color: #e4f0e8;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #198754;
+            color: white;
+        }
+
+        .sidebar a i {
+            width: 25px;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 28px 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h2 {
+            font-weight: bold;
+            color: #174b31;
+        }
+
+        .profile {
+            background: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000008;
+        }
+
+        .profile i {
+            color: #198754;
+            margin-right: 8px;
+        }
+
+        .welcome {
+            background: linear-gradient(110deg, #176b3a, #27965c);
+            color: white;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #e1f5e8;
+            margin-bottom: 20px;
+        }
+
+        .welcome a {
+            display: inline-block;
+            background: white;
+            color: #176b3a;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #174b31;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000008;
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #e5f5eb;
+            color: #198754;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 25px;
+            font-weight: bold;
+            color: #174b31;
+        }
+
+        .stat-card p {
+            color: #77847b;
+            margin: 0;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            height: 100%;
+            box-shadow: 0 3px 15px #00000008;
+        }
+
+        .action-card i {
+            font-size: 28px;
+            color: #198754;
+            margin-bottom: 15px;
+        }
+
+        .action-card h5 {
+            color: #174b31;
+            font-weight: bold;
+        }
+
+        .action-card p {
+            color: #77847b;
+            min-height: 45px;
+        }
+
+        .action-card a {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+        }
+
+        .account-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 28px;
+            box-shadow: 0 3px 15px #00000008;
+        }
+
+        .account-row {
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0ed;
+        }
+
+        .account-row:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            color: #849087;
+            padding: 35px 0 10px;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .sidebar p {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <div class="brand">
+        <i class="fas fa-seedling"></i> FarmPredict
+    </div>
+
+    <p>Main Menu</p>
+
+    <a href="/user-dashboard" class="active">
+        <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+
+    <a href="/prediction">
+        <i class="fas fa-wheat-awn"></i> Crop Prediction
+    </a>
+
+    <p>Account</p>
+
+    <a href="#my-account">
+        <i class="fas fa-user"></i> My Profile
+    </a>
+
+    <a href="/user-logout">
+        <i class="fas fa-right-from-bracket"></i> Logout
+    </a>
+
+</div>
+
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+
+        <div>
+            <h2>Farmer Dashboard</h2>
+            <p class="text-muted mb-0">
+                Manage your farming predictions and account.
+            </p>
+        </div>
+
+        <div class="profile">
+            <i class="fas fa-user-circle"></i>
+            {{ username }}
+        </div>
+
+    </div>
+
+
+    <!-- WELCOME SECTION -->
+    <div class="welcome">
+
+        <h1>Welcome, {{ username }}! 👋</h1>
+
+        <p>
+            Make smarter farming decisions with FarmPredict.
+            Analyze crop profitability and explore prediction results.
+        </p>
+
+        <a href="/prediction">
+            <i class="fas fa-chart-line"></i>
+            Start Crop Prediction
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+    <h4 class="section-title">Your Overview</h4>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+
+                <h3>Active</h3>
+                <p>Account Status</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+
+                <h3>ML Based</h3>
+                <p>Crop Analysis System</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+
+                <h3>Secure</h3>
+                <p>Farmer Account</p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <h4 class="section-title mt-5">Quick Actions</h4>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+
+            <div class="action-card">
+
+                <i class="fas fa-wheat-awn"></i>
+
+                <h5>Crop Profit Prediction</h5>
+
+                <p>
+                    Enter crop details and analyze whether
+                    your crop is expected to generate profit.
+                </p>
+
+                <a href="/prediction">
+                    Make Prediction
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="action-card">
+
+                <i class="fas fa-user-circle"></i>
+
+                <h5>My Account</h5>
+
+                <p>
+                    View your farmer account information
+                    and access your dashboard.
+                </p>
+
+                <a href="#my-account">
+                    View Profile
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACCOUNT DETAILS -->
+    <div class="account-card" id="my-account">
+
+        <h4 class="section-title">My Account Details</h4>
+
+        <div class="account-row">
+            <strong>Farmer Name:</strong>
+            <span class="float-end">{{ username }}</span>
+        </div>
+
+        <div class="account-row">
+            <strong>Username:</strong>
+            <span class="float-end">{{ username }}</span>
+        </div>
+
+        <div class="account-row">
+            <strong>Account Type:</strong>
+            <span class="float-end">Farmer</span>
+        </div>
+
+        <div class="account-row">
+            <strong>Account Status:</strong>
+            <span class="float-end text-success">Active</span>
+        </div>
+
+    </div>
+
+
+    <footer>
+        © 2026 FarmPredict | Farm Profit and Crop Failure Prediction System
+    </footer>
+
+</div>
+
+</body>
+</html>

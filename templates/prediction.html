@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crop Profit Prediction</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prediction.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/">🌱 FarmPredict</a>
+
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link active" href="/prediction">Prediction</a>
+            <a class="nav-link" href="/login">Admin Login</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container prediction-container">
+
+    <div class="page-heading">
+        <h1>Crop Profit Prediction</h1>
+        <p>Enter your agricultural details to predict crop profitability.</p>
+    </div>
+
+    <div class="prediction-card">
+
+        <form id="predictionForm">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label>Crop Name</label>
+                    <input type="text" id="crop" class="form-control"
+                           placeholder="Example: Rice" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>State</label>
+                    <input type="text" id="state" class="form-control"
+                           placeholder="Example: Karnataka" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Farming Cost(with Labour) (₹/Hectare)</label>
+                    <input type="number" id="cost_a2_fl" class="form-control"
+                           min="0" step="any" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Total Cultivation Cost (₹/Hectare)</label>
+                    <input type="number" id="cost_c2" class="form-control"
+                           min="0" step="any" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Cost of Production  (₹/Quintal)</label>
+                    <input type="number" id="production_cost" class="form-control"
+                           min="0" step="any" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label> Minimum Support Price (₹/Quintal)</label>
+                    <input type="number" id="support_price" class="form-control"
+                           min="0" step="any" required>
+                </div>
+
+            </div>
+
+            <button type="submit" id="predictButton" class="predict-btn">
+                Predict Crop Profit
+            </button>
+
+        </form>
+
+        <div id="result" class="result-box" hidden></div>
+
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 Farm Profit and Crop Failure Prediction System</p>
+</footer>
+
+<script>
+document.getElementById("predictionForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("predictButton");
+    const resultBox = document.getElementById("result");
+
+    const data = {
+        crop: document.getElementById("crop").value.trim(),
+        state: document.getElementById("state").value.trim(),
+        cost_a2_fl: document.getElementById("cost_a2_fl").value,
+        cost_c2: document.getElementById("cost_c2").value,
+        production_cost: document.getElementById("production_cost").value,
+        support_price: document.getElementById("support_price").value
+    };
+
+    button.disabled = true;
+    button.textContent = "Predicting...";
+    resultBox.hidden = false;
+    resultBox.className = "result-box";
+    resultBox.textContent = "Please wait. Your prediction is being processed.";
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const output = await response.json();
+
+        if (!response.ok) {
+            throw new Error(output.error || "Prediction failed.");
+        }
+
+        resultBox.className = "result-box " +
+            (output.prediction === 1 ? "profit" : "loss");
+
+        resultBox.textContent = "Prediction Result: " + output.result;
+
+    } catch (error) {
+        resultBox.className = "result-box error";
+        resultBox.textContent = "Error: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Predict Crop Profit";
+    }
+});
+</script>
+
+</body>
+</html>

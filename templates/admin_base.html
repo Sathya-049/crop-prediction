@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FarmPredict Admin{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .admin-sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #123d2b;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .admin-sidebar a {
+            display: block;
+            color: #d1e7d9;
+            padding: 13px;
+            margin: 6px 0;
+            border-radius: 8px;
+        }
+
+        .admin-sidebar a:hover,
+        .admin-sidebar a.active {
+            background: #198754;
+            color: white;
+        }
+
+        .admin-topbar {
+            background: white;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .admin-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media(max-width:700px) {
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+
+        <div class="logo">🌱 FarmPredict</div>
+
+        <p style="color:#9db9a8; padding:10px;">
+            ADMIN MENU
+        </p>
+
+        <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+
+        <a href="{{ url_for('farmers') }}">👨‍🌾 Manage Farmers</a>
+
+        <a href="{{ url_for('prediction') }}">📊 New Prediction</a>
+
+        <a href="{{ url_for('prediction_history') }}">📋 Prediction History</a>
+
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="admin-content">
+
+        <header class="admin-topbar">
+
+            <h3>{% block heading %}Admin Dashboard{% endblock %}</h3>
+
+            <div>
+                👤 Administrator
+            </div>
+
+        </header>
+
+        <section class="main-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+        <footer class="footer">
+            © 2026 FarmPredict | Farm Profit and Crop Failure Prediction System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

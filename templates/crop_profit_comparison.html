@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crop Profit Comparison | FarmPredict</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/crop_profit_comparison.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <h2>🌱 FarmPredict</h2>
+    <a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Crop Profit Comparison</h1>
+        <p>Compare estimated revenue and profit for different crops.</p>
+    </section>
+
+    <section class="form-card">
+
+        <h2>Enter Crop Details</h2>
+
+        <div class="info">
+            Enter all amounts per hectare. Yield must be in quintals.
+            Selling price must be per quintal.
+        </div>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            {% for i in range(1, 4) %}
+
+            <div class="crop-option">
+
+                <h3>Crop Option {{ i }}</h3>
+
+                <label>Crop Name</label>
+                <input type="text" name="crop_{{ i }}"
+                       placeholder="Example: Rice">
+
+                <label>Expected Yield (Quintals / Hectare)</label>
+                <input type="number" name="yield_{{ i }}"
+                       min="0.01" max="100000" step="any"
+                       placeholder="Example: 40">
+
+                <label>Cultivation Cost (₹ / Hectare)</label>
+                <input type="number" name="cost_{{ i }}"
+                       min="0" max="100000000" step="any"
+                       placeholder="Example: 30000">
+
+                <label>Selling Price (₹ / Quintal)</label>
+                <input type="number" name="price_{{ i }}"
+                       min="0" max="1000000" step="any"
+                       placeholder="Example: 2200">
+
+            </div>
+
+            {% endfor %}
+
+            <button type="submit">Compare Crop Profit</button>
+
+        </form>
+    </section>
+
+    {% if results %}
+
+    <section class="results">
+
+        <h2>Comparison Results</h2>
+
+        <div class="best-crop">
+            <h3>Highest Estimated Profit</h3>
+            <h2>{{ best_crop.crop }}</h2>
+            <p>₹{{ "%.2f"|format(best_crop.profit) }} per hectare</p>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Crop</th>
+                        <th>Yield (Q/ha)</th>
+                        <th>Revenue (₹)</th>
+                        <th>Cost (₹)</th>
+                        <th>Profit / Loss (₹)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in results %}
+                    <tr>
+                        <td>{{ item.crop }}</td>
+                        <td>{{ "%.2f"|format(item["yield"]) }}</td>
+                        <td>₹{{ "%.2f"|format(item.revenue) }}</td>
+                        <td>₹{{ "%.2f"|format(item.cost) }}</td>
+                        <td class="{% if item.profit >= 0 %}positive{% else %}negative{% endif %}">
+                            ₹{{ "%.2f"|format(item.profit) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="note">
+            These are estimates based only on the yield, cultivation cost
+            and selling prices you entered. Actual returns may differ due
+            to weather, quality, transport, storage, labour and market changes.
+            Ensure all inputs use the same land-area basis.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+<a class="back-btn" href="/crop-comparison-history">
+    ← Back to History
+</a>
+
+
+
+</body>
+</html>

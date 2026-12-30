@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Comparison History | FarmPredict</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/crop_comparison_history.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <h2>🌱 FarmPredict</h2>
+    <a href="/dashboard">Dashboard</a>
+</header>
+
+<main class="container">
+
+    <h1>Crop Comparison History</h1>
+    <p>View your previously saved crop comparisons.</p>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Comparison</th>
+                        <th>Number of Crops</th>
+                        <th>Highest Estimated Profit</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in comparisons %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.crop_count }}</td>
+                        <td>₹{{ "%.2f"|format(item.highest_profit) }}</td>
+                        <td>{{ item.created_at }}</td>
+                        <td>
+                            <a class="view-btn"
+                               href="/crop-comparison-details/{{ item.comparison_ref }}">
+                               View
+                            </a>
+
+                            <form method="POST"
+                                  action="/delete-crop-comparison/{{ item.comparison_ref }}"
+                                  onsubmit="return confirm('Delete this comparison?');"
+                                  style="display:inline;">
+                                <button class="delete-btn" type="submit">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No saved comparisons found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a class="back-btn" href="/crop-profit-comparison">
+        + New Crop Comparison
+    </a>
+    <a href="/crop-comparison-history">
+    View Saved Comparison History
+</a>
+
+</main>
+</body>
+</html>

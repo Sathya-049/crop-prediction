@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Registration | FarmPredict</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f7f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 400px;
+            max-width: 92%;
+            background: white;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px #00000015;
+        }
+
+        h2 {
+            text-align: center;
+            color: #176b3a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 13px 0 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 7px;
+            background: #198754;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #11643e; }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            background: #e8f5e9;
+            color: #176b3a;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        a { color: #198754; text-decoration: none; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🌱 FarmPredict</h2>
+    <p class="subtitle">Create Your Farmer Account</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('register') }}">
+
+        <label>Full Name</label>
+        <input type="text" name="name" required>
+
+        <label>Username</label>
+        <input type="text" name="username" required>
+
+        <label>Mobile Number</label>
+        <input type="tel" name="mobile"
+               pattern="[0-9]{10,15}" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               minlength="8" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password"
+               minlength="8" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <div class="links">
+        Already registered?
+        <a href="{{ url_for('user_login') }}">Login</a>
+    </div>
+
+</div>
+
+</body>
+</html>

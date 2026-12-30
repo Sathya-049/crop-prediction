@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History | FarmPredict</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="top-navbar">
+        <div class="brand">
+            <span class="logo">🌱</span>
+            <div>
+                <h2>FarmPredict</h2>
+                <small>SMART AGRICULTURE</small>
+            </div>
+        </div>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </header>
+
+    <section class="page-heading">
+        <h1>Prediction History</h1>
+        <p>View all previous crop profit and loss predictions.</p>
+        <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+    </section>
+
+    <section class="history-card">
+
+        <div class="filters">
+            <input type="text" id="searchCrop"
+                   placeholder="Search crop name...">
+
+            <select id="filterResult">
+                <option value="all">All Results</option>
+                <option value="profit">Profit</option>
+                <option value="loss">Loss</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Crop</th>
+                        <th>State</th>
+                        <th>Result</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in predictions %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.crop }}</td>
+                        <td>{{ item.state }}</td>
+                        <td>
+                            <span class="status {{ item.result|lower }}">
+                                {{ item.result }}
+                            </span>
+                        </td>
+                        <td>{{ item.created_at }}</td>
+                        <td>
+                            <form action="/delete_prediction/{{ item.id }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this prediction?');">
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No prediction records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+</div>
+
+<script>
+const searchInput = document.getElementById("searchCrop");
+const filterSelect = document.getElementById("filterResult");
+
+function filterTable() {
+    const search = searchInput.value.toLowerCase();
+    const filter = filterSelect.value;
+
+    document.querySelectorAll("#historyTable tbody tr").forEach(row => {
+        const crop = row.cells[1]?.textContent.toLowerCase() || "";
+        const result = row.cells[3]?.textContent.toLowerCase() || "";
+
+        const matchesCrop = crop.includes(search);
+        const matchesResult = filter === "all" || result.includes(filter);
+
+        row.style.display = matchesCrop && matchesResult ? "" : "none";
+    });
+}
+
+searchInput.addEventListener("input", filterTable);
+filterSelect.addEventListener("change", filterTable);
+</script>
+
+</body>
+</html>
