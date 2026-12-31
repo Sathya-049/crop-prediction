@@ -12,6 +12,7 @@ from flask import (
     url_for,
     send_file
 )
+import os
 
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -31,20 +32,30 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 app = Flask(__name__)
-app.secret_key = "change-this-to-a-long-random-secret"
-
+app.secret_key = os.getenv("SECRET_KEY", "local-development-secret")
 def ensure_admin_table():
     connection = get_db_connection()
     cursor = connection.cursor()
 
     try:
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS admin_users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(100) UNIQUE NOT NULL,
-                password_hash VARCHAR(255) NOT NULL
-            )
-        """)
+        if os.getenv("DATABASE_URL"):
+            # PostgreSQL version
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS admin_users (
+                    id BIGSERIAL PRIMARY KEY,
+                    username VARCHAR(100) UNIQUE NOT NULL,
+                    password_hash VARCHAR(255) NOT NULL
+                )
+            """)
+        else:
+            # Local MySQL version
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS admin_users (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    username VARCHAR(100) UNIQUE NOT NULL,
+                    password_hash VARCHAR(255) NOT NULL
+                )
+            """)
 
         cursor.execute(
             "SELECT id FROM admin_users WHERE username = %s",
@@ -53,16 +64,22 @@ def ensure_admin_table():
 
         admin = cursor.fetchone()
 
-        # Create default admin account only if it does not exist
         if not admin:
             password_hash = generate_password_hash("admin123")
 
             cursor.execute(
-                "INSERT INTO admin_users (username, password_hash) VALUES (%s, %s)",
+                """
+                INSERT INTO admin_users (username, password_hash)
+                VALUES (%s, %s)
+                """,
                 ("admin", password_hash)
             )
 
         connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         cursor.close()
